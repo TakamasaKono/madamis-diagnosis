@@ -5,153 +5,77 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>マダミスタイプ診断</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    min-height: 100vh;
-    background: #f5f0e8;
-    font-family: 'EB Garamond', Georgia, serif;
-    color: #2a2218;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 20px;
-    position: relative;
-  }
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background:
-      radial-gradient(ellipse at 0% 0%, #e8ddc8 0%, transparent 60%),
-      radial-gradient(ellipse at 100% 100%, #ddd0b8 0%, transparent 60%),
-      #f5f0e8;
-    z-index: 0;
-  }
-
-  .card {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    max-width: 600px;
-    background: #faf7f0;
-    border: 1px solid #c8b898;
-    padding: 52px 48px;
-    box-shadow:
-      0 2px 4px rgba(100,80,40,0.06),
-      0 8px 32px rgba(100,80,40,0.10),
-      inset 0 1px 0 rgba(255,255,255,0.8);
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.4s ease, transform 0.4s ease;
-  }
-  .card.visible { opacity: 1; transform: translateY(0); }
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: 6px;
-    border: 1px solid #d8c8a8;
-    pointer-events: none;
-  }
-
-  .screen { display: none; }
-  .screen.active { display: block; }
-
-  .ornament { text-align: center; font-family: 'Cormorant Garamond', serif; font-size: 22px; color: #9a7a4a; letter-spacing: 0.3em; margin-bottom: 8px; }
-  .eyebrow { text-align: center; font-size: 10px; letter-spacing: 0.5em; color: #9a8060; text-transform: uppercase; margin-bottom: 28px; }
-  .title { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(26px, 5vw, 36px); line-height: 1.3; text-align: center; color: #1e1810; letter-spacing: 0.03em; margin-bottom: 20px; }
-
-  .divider { display: flex; align-items: center; gap: 16px; margin: 22px 0; }
-  .divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #c0a870, transparent); }
-  .divider-dot { width: 5px; height: 5px; background: #c0a870; transform: rotate(45deg); flex-shrink: 0; }
-
-  .intro-text { font-size: 15px; line-height: 1.9; color: #6a5a3a; text-align: center; font-style: italic; margin-bottom: 16px; }
-  .intro-note { font-size: 12px; line-height: 1.8; color: #9a8060; text-align: center; margin-bottom: 36px; border: 1px solid #d8c8a8; padding: 14px 16px; background: #fdf9f2; }
-
-  .btn-primary { display: block; width: 100%; background: #2a2218; color: #f0e8d0; border: none; padding: 16px 32px; font-family: 'EB Garamond', serif; font-size: 13px; letter-spacing: 0.4em; text-transform: uppercase; cursor: pointer; transition: background 0.3s; }
-  .btn-primary:hover { background: #3a3228; }
-
-  .progress-wrap { margin-bottom: 32px; }
-  .progress-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
-  .progress-label { font-size: 10px; letter-spacing: 0.3em; color: #9a8060; text-transform: uppercase; }
-  .progress-axis { font-family: 'Cormorant Garamond', serif; font-size: 12px; color: #b09060; letter-spacing: 0.15em; font-style: italic; }
-  .progress-track { height: 1px; background: #ddd0b8; position: relative; }
-  .progress-fill { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(90deg, #9a7a4a, #c0a870); transition: width 0.5s ease; }
-  .progress-thumb { position: absolute; top: -3px; width: 7px; height: 7px; background: #c0a870; transform: translateX(-50%) rotate(45deg); transition: left 0.5s ease; }
-
-  .facet-label { font-size: 9px; letter-spacing: 0.4em; color: #b09060; text-transform: uppercase; margin-bottom: 10px; }
-  .hint-box { background: #fdf9f2; border: 1px solid #e0d0b0; padding: 10px 14px; margin-bottom: 20px; font-size: 12px; color: #8a7050; line-height: 1.7; font-style: italic; }
-  .question-text { font-family: 'Cormorant Garamond', serif; font-size: clamp(17px, 3.5vw, 22px); font-weight: 400; line-height: 1.65; color: #1e1810; margin-bottom: 24px; letter-spacing: 0.01em; }
-
-  .option-btn { width: 100%; background: transparent; border: 1px solid #d8c8a8; color: #4a3a22; padding: 16px 20px; font-family: 'EB Garamond', serif; font-size: 14px; line-height: 1.6; cursor: pointer; text-align: left; transition: all 0.22s; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 14px; }
-  .option-btn:hover { border-color: #9a7a4a; background: #f5f0e440; color: #1e1810; }
-  .option-btn.selected { border-color: #9a7a4a; background: #f5f0e440; color: #1e1810; }
-  .option-alpha { font-family: 'Cormorant Garamond', serif; font-size: 11px; color: #9a8060; letter-spacing: 0.2em; flex-shrink: 0; margin-top: 2px; min-width: 16px; }
-
-  .result-type { font-family: 'Cormorant Garamond', serif; font-size: clamp(22px, 5vw, 32px); font-weight: 400; text-align: center; color: #1e1810; letter-spacing: 0.05em; margin-bottom: 4px; }
-  .result-mbti { text-align: center; font-size: 10px; letter-spacing: 0.5em; color: #9a8060; text-transform: uppercase; margin-bottom: 20px; }
-  .result-desc { font-size: 15px; line-height: 1.9; color: #4a3a22; font-style: italic; text-align: center; margin-bottom: 28px; }
-
-  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-  .info-box { border: 1px solid #d8c8a8; padding: 16px 15px; background: #fdf9f2; }
-  .info-label { font-size: 9px; letter-spacing: 0.35em; text-transform: uppercase; margin-bottom: 9px; }
-  .info-label.likes { color: #6a8a5a; }
-  .info-label.dislikes { color: #8a5a4a; }
-  .info-box p { font-size: 12.5px; line-height: 1.7; color: #5a4a2a; }
-
-  .score-section { margin-bottom: 20px; }
-  .score-title { font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase; color: #9a8060; text-align: center; margin-bottom: 12px; }
-  .score-row { margin-bottom: 10px; }
-  .score-labels { display: flex; justify-content: space-between; margin-bottom: 4px; }
-  .score-label-left { font-family: 'Cormorant Garamond', serif; font-size: 13px; }
-  .score-label-right { font-family: 'Cormorant Garamond', serif; font-size: 13px; }
-  .score-track { height: 4px; background: #e8dcc8; position: relative; }
-  .score-bar { position: absolute; top: 0; height: 100%; background: linear-gradient(90deg, #9a7a4a, #c0a870); }
-  .score-center-line { position: absolute; left: 50%; top: -2px; width: 1px; height: 8px; background: #c8b090; transform: translateX(-50%); }
-
-  .compat-title { font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase; color: #9a8060; text-align: center; margin-bottom: 12px; }
-  .compat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
-  .compat-item { border: 1px solid #d8c8a8; padding: 14px 15px; background: #fdf9f2; }
-  .compat-item-label { font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 6px; }
-  .compat-item-label.great { color: #6a8a5a; }
-  .compat-item-label.good { color: #7a6a4a; }
-  .compat-type { font-family: 'Cormorant Garamond', serif; font-size: 15px; color: #2a2218; line-height: 1.5; }
-  .compat-note { font-size: 11.5px; color: #7a6a4a; line-height: 1.5; margin-top: 4px; font-style: italic; }
-
-  @media (max-width: 480px) {
-    .card { padding: 36px 24px; }
-    .info-grid, .compat-grid { grid-template-columns: 1fr; }
-  }
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#f5f0e8;font-family:'EB Garamond',Georgia,serif;color:#2a2218;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;position:relative}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 0% 0%,#e8ddc8 0%,transparent 60%),radial-gradient(ellipse at 100% 100%,#ddd0b8 0%,transparent 60%),#f5f0e8;z-index:0}
+.card{position:relative;z-index:1;width:100%;max-width:600px;background:#faf7f0;border:1px solid #c8b898;padding:52px 48px;box-shadow:0 2px 4px rgba(100,80,40,.06),0 8px 32px rgba(100,80,40,.1),inset 0 1px 0 rgba(255,255,255,.8);opacity:0;transform:translateY(12px);transition:opacity .4s ease,transform .4s ease}
+.card.visible{opacity:1;transform:translateY(0)}
+.card::before{content:'';position:absolute;inset:6px;border:1px solid #d8c8a8;pointer-events:none}
+.screen{display:none}.screen.active{display:block}
+.ornament{text-align:center;font-family:'Cormorant Garamond',serif;font-size:22px;color:#9a7a4a;letter-spacing:.3em;margin-bottom:8px}
+.eyebrow{text-align:center;font-size:10px;letter-spacing:.5em;color:#9a8060;text-transform:uppercase;margin-bottom:28px}
+.title{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(26px,5vw,36px);line-height:1.3;text-align:center;color:#1e1810;letter-spacing:.03em;margin-bottom:20px}
+.divider{display:flex;align-items:center;gap:16px;margin:22px 0}
+.divider-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,#c0a870,transparent)}
+.divider-dot{width:5px;height:5px;background:#c0a870;transform:rotate(45deg);flex-shrink:0}
+.intro-text{font-size:15px;line-height:1.9;color:#6a5a3a;text-align:center;font-style:italic;margin-bottom:16px}
+.intro-note{font-size:12px;line-height:1.8;color:#9a8060;text-align:center;margin-bottom:36px;border:1px solid #d8c8a8;padding:14px 16px;background:#fdf9f2}
+.btn-primary{display:block;width:100%;background:#2a2218;color:#f0e8d0;border:none;padding:16px 32px;font-family:'EB Garamond',serif;font-size:13px;letter-spacing:.4em;text-transform:uppercase;cursor:pointer;transition:background .3s}
+.btn-primary:hover{background:#3a3228}
+.progress-wrap{margin-bottom:32px}
+.progress-meta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.progress-label{font-size:10px;letter-spacing:.3em;color:#9a8060;text-transform:uppercase}
+.progress-axis{font-family:'Cormorant Garamond',serif;font-size:12px;color:#b09060;letter-spacing:.15em;font-style:italic}
+.progress-track{height:1px;background:#ddd0b8;position:relative}
+.progress-fill{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,#9a7a4a,#c0a870);transition:width .5s ease}
+.progress-thumb{position:absolute;top:-3px;width:7px;height:7px;background:#c0a870;transform:translateX(-50%) rotate(45deg);transition:left .5s ease}
+.facet-label{font-size:9px;letter-spacing:.4em;color:#b09060;text-transform:uppercase;margin-bottom:10px}
+.hint-box{background:#fdf9f2;border:1px solid #e0d0b0;padding:10px 14px;margin-bottom:20px;font-size:12px;color:#8a7050;line-height:1.7;font-style:italic}
+.question-text{font-family:'Cormorant Garamond',serif;font-size:clamp(17px,3.5vw,22px);font-weight:400;line-height:1.65;color:#1e1810;margin-bottom:24px;letter-spacing:.01em}
+.option-btn{width:100%;background:transparent;border:1px solid #d8c8a8;color:#4a3a22;padding:16px 20px;font-family:'EB Garamond',serif;font-size:14px;line-height:1.6;cursor:pointer;text-align:left;transition:all .22s;margin-bottom:10px;display:flex;align-items:flex-start;gap:14px}
+.option-btn:hover{border-color:#9a7a4a;background:#f5f0e440;color:#1e1810}
+.option-btn.selected{border-color:#9a7a4a;background:#f5f0e440;color:#1e1810}
+.option-alpha{font-family:'Cormorant Garamond',serif;font-size:11px;color:#9a8060;letter-spacing:.2em;flex-shrink:0;margin-top:2px;min-width:16px}
+.result-type{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,5vw,32px);font-weight:400;text-align:center;color:#1e1810;letter-spacing:.05em;margin-bottom:4px}
+.result-mbti{text-align:center;font-size:10px;letter-spacing:.5em;color:#9a8060;text-transform:uppercase;margin-bottom:20px}
+.result-desc{font-size:15px;line-height:1.9;color:#4a3a22;font-style:italic;text-align:center;margin-bottom:28px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.info-box{border:1px solid #d8c8a8;padding:16px 15px;background:#fdf9f2}
+.info-label{font-size:9px;letter-spacing:.35em;text-transform:uppercase;margin-bottom:9px}
+.info-label.likes{color:#6a8a5a}.info-label.dislikes{color:#8a5a4a}
+.info-box p{font-size:12.5px;line-height:1.7;color:#5a4a2a}
+.score-section{margin-bottom:20px}
+.score-title{font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:#9a8060;text-align:center;margin-bottom:12px}
+.score-row{margin-bottom:10px}
+.score-letters{display:flex;justify-content:space-between;margin-bottom:4px}
+.score-letter{font-family:'Cormorant Garamond',serif;font-size:13px}
+.score-letter.dominant{color:#3a2a10;font-weight:500}.score-letter.recessive{color:#9a8060}
+.score-track{height:4px;background:#e8dcc8;position:relative}
+.score-bar{position:absolute;top:0;height:100%}
+.score-center-line{position:absolute;left:50%;top:-2px;width:1px;height:8px;background:#c8b090;transform:translateX(-50%)}
+.compat-title{font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:#9a8060;text-align:center;margin-bottom:12px}
+.compat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.compat-item{border:1px solid #d8c8a8;padding:14px 15px;background:#fdf9f2}
+.compat-item-label{font-size:9px;letter-spacing:.3em;text-transform:uppercase;margin-bottom:6px}
+.compat-item-label.great{color:#6a8a5a}.compat-item-label.good{color:#7a6a4a}
+.compat-type{font-family:'Cormorant Garamond',serif;font-size:15px;color:#2a2218;line-height:1.5}
+.compat-note{font-size:11.5px;color:#7a6a4a;line-height:1.5;margin-top:4px;font-style:italic}
+@media(max-width:480px){.card{padding:36px 24px}.info-grid,.compat-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
 <div class="card" id="card">
-
-  <!-- INTRO -->
   <div class="screen active" id="screen-intro">
     <div class="ornament">❧</div>
     <div class="eyebrow">Murder Mystery Type</div>
     <h1 class="title">あなたに合った<br>マダミスタイプ診断</h1>
     <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
-    <p class="intro-text">
-      MBTIの4軸をマダミスの楽しみ方に読み替え、<br>
-      あなたにぴったりのプレイスタイルを導き出します。
-    </p>
-    <div class="intro-note">
-      ◆ より精度を高めるために ◆<br>
-      「こうありたい」ではなく「実際の自分」で答えてください。<br>
-      「過去にどうしたか」という行動ベースで直感的にお答えください。<br>
-      考えすぎると別の思考モードが介入します。
-    </div>
+    <p class="intro-text">あなたの楽しみ方の傾向を4つの視点から読み解き、<br>あなたにぴったりのプレイスタイルを導き出します。</p>
+    <div class="intro-note">◆ より精度を高めるために ◆<br>「こうありたい」ではなく「実際の自分」で答えてください。<br>「過去にどうしたか」という行動ベースで直感的にお答えください。<br>考えすぎると別の思考モードが介入します。</div>
     <button class="btn-primary" onclick="startQuiz()">診 断 を 始 め る（全 2 0 問）</button>
   </div>
-
-  <!-- QUIZ -->
   <div class="screen" id="screen-quiz">
     <div class="progress-wrap">
       <div class="progress-meta">
@@ -168,8 +92,6 @@
     <p class="question-text" id="q-text"></p>
     <div id="q-options"></div>
   </div>
-
-  <!-- RESULT -->
   <div class="screen" id="screen-result">
     <div class="ornament">✦</div>
     <div class="result-mbti" id="r-mbti"></div>
@@ -178,245 +100,129 @@
     <p class="result-desc" id="r-desc"></p>
     <div class="score-section">
       <div class="score-title">◆ あなたの傾向スコア ◆</div>
-      <div id="r-scores"></div>
+      <div id="score-bars"></div>
     </div>
     <div class="info-grid">
-      <div class="info-box">
-        <div class="info-label likes">◆ 向いているシナリオ</div>
-        <p id="r-likes"></p>
-      </div>
-      <div class="info-box">
-        <div class="info-label dislikes">◆ 苦手なシナリオ</div>
-        <p id="r-dislikes"></p>
-      </div>
+      <div class="info-box"><div class="info-label likes">◆ 向いているシナリオ</div><p id="r-likes"></p></div>
+      <div class="info-box"><div class="info-label dislikes">◆ 苦手なシナリオ</div><p id="r-dislikes"></p></div>
     </div>
-    <div id="r-compat"></div>
+    <div class="compat-title">◆ 他タイプとの相性 ◆</div>
+    <div class="compat-grid">
+      <div class="compat-item"><div class="compat-item-label great">◎ 最高の組み合わせ</div><div class="compat-type" id="r-great-type"></div><div class="compat-note" id="r-great-note"></div></div>
+      <div class="compat-item"><div class="compat-item-label good">○ 相性の良い組み合わせ</div><div class="compat-type" id="r-good-type"></div><div class="compat-note" id="r-good-note"></div></div>
+    </div>
     <button class="btn-primary" onclick="resetQuiz()">もう一度診断する</button>
   </div>
-
 </div>
-
 <script>
-const AXIS_LABELS = {
-  EI: "エネルギーの方向  E — I",
-  SN: "情報の収集  S — N",
-  TF: "判断のしかた  T — F",
-  JP: "外界への接し方  J — P",
-};
-
-const questions = [
-  { axis:"EI", facet:"エネルギー回復のしかた", hint:"「こうありたい」ではなく、実際の自分の行動で答えてください。", text:"疲れ果てたとき、自然と取る行動はどちら？", options:[{v:"E",t:"誰かと話したり、外に出て気分転換したくなる"},{v:"I",t:"一人で静かに過ごす時間を確保したくなる"}] },
-  { axis:"EI", facet:"思考の外在化", hint:"「理想」ではなく「実際によくやること」で答えてください。", text:"何か難しい問題を抱えたとき、あなたは？", options:[{v:"E",t:"誰かに話しながら考えを整理することが多い"},{v:"I",t:"まず一人で頭の中で整理してから話す"}] },
-  { axis:"EI", facet:"沈黙への耐性", hint:"グループの場面を思い浮かべてください。", text:"会話の場で沈黙が続いたとき、あなたは？", options:[{v:"E",t:"居心地が悪く、つい何か話題を出してしまう"},{v:"I",t:"そこまで苦にならない。必要なら話す"}] },
-  { axis:"EI", facet:"社交後の感覚", hint:"正直な「後」の感覚で答えてください。", text:"久しぶりに大勢と集まった後、あなたは？", options:[{v:"E",t:"楽しかった余韻が続き、またすぐ会いたい気持ちになる"},{v:"I",t:"楽しかったけれど、一人の時間が必要だと感じる"}] },
-  { axis:"EI", facet:"注意の向き先", hint:"無意識の習慣として、どちらが近いか考えてください。", text:"日常的に意識が向きやすいのはどちら？", options:[{v:"E",t:"外の出来事・人の動き・周りで起きていること"},{v:"I",t:"自分の内側の考え・感情・アイデアの流れ"}] },
-  { axis:"SN", facet:"情報の信頼源", hint:"直感で答えてください。どちらが「腑に落ちる」感覚に近いか。", text:"新しいことを判断するとき、より信頼するのは？", options:[{v:"S",t:"実際に確認できた事実・経験・データ"},{v:"N",t:"全体のパターンや「なんとなくそういう気がする」という直感"}] },
-  { axis:"SN", facet:"学習スタイル", hint:"「こうすべき」ではなく「自然とそうなる」で答えてください。", text:"新しいことを学ぶとき、自然とどちらから入る？", options:[{v:"S",t:"具体的な手順・実例・やってみることから入る"},{v:"N",t:"背景にある概念・仕組み・「なぜそうなるか」から入る"}] },
-  { axis:"SN", facet:"会話での関心", hint:"無意識の反応として、どちらが近いか。", text:"会話の中で自然と興味が湧くのはどちら？", options:[{v:"S",t:"「実際どうだったか」「具体的には何が起きたか」"},{v:"N",t:"「それってつまりどういうこと？」「他に何かつながりある？」"}] },
-  { axis:"SN", facet:"将来と現在", hint:"過去の行動パターンで答えてください。", text:"計画を立てるとき、意識が向きやすいのは？", options:[{v:"S",t:"今の現実的な状況・実行できる範囲・具体的なステップ"},{v:"N",t:"まだ見えていない可能性・理想の姿・全体の方向性"}] },
-  { axis:"SN", facet:"退屈を感じる場面", hint:"正直な感覚で答えてください。", text:"退屈・ストレスを感じやすいのはどちらの状況？", options:[{v:"S",t:"抽象的な理論ばかりで、実際の話が全然出てこない場"},{v:"N",t:"細かい作業・ルーティン・変化のない繰り返しが続く状況"}] },
-  { axis:"TF", facet:"正しさ vs 関係性（強制トレードオフ）", hint:"「こうすべき」ではなく「実際の自分ならどうするか」で答えてください。", text:"あなたの一言で場の空気は確実に壊れるが、内容は完全に正しい。どうする？", options:[{v:"T",t:"言うべきことなので、そのまま伝える（内容の正しさを優先）"},{v:"F",t:"言い方・タイミングを変える、または今は言わない（関係性を守る）"}] },
-  { axis:"TF", facet:"無意識の監視対象", hint:"「意識して気にする」ではなく「気づいたら拾っている」で答えてください。", text:"会議や話し合いの場で、意識しなくても自然と気になってしまうのはどちら？", options:[{v:"F",t:"誰が話しにくそうか・場の空気がどう変わったか"},{v:"T",t:"話の矛盾・非効率・ロジックの穴"}] },
-  { axis:"TF", facet:"長時間のストレス源", hint:"どちらが「じわじわと消耗する」か、正直に答えてください。", text:"長時間ストレスになりやすいのはどちらの状況？", options:[{v:"F",t:"場の空気が悪い・人間関係がギクシャクしている"},{v:"T",t:"無駄が多い・非効率・意味のないルールが続く"}] },
-  { axis:"TF", facet:"批判を受けたときの内心", hint:"「こうありたい」ではなく、実際に感じることで答えてください。", text:"不当な批判を受けたとき、内心で真っ先に気になるのはどちら？", options:[{v:"F",t:"「どう思われたか」「この関係はどうなるか」が気になる"},{v:"T",t:"「どこが論理的に間違っているか」「反論をどう組み立てるか」が気になる"}] },
-  { axis:"TF", facet:"価値観の土台（最重要）", hint:"どちらが「まだ耐えられるか」で直感的に答えてください。", text:"極論：どちらの世界の方が、まだ耐えられる？", options:[{v:"F",t:"人は尊重されるが、非合理で間違いも多い世界"},{v:"T",t:"正しいことは行われるが、人の気持ちが無視される世界"}] },
-  { axis:"JP", facet:"締め切りへの対応", hint:"「こうすべき」ではなく「実際の自分のパターン」で答えてください。", text:"締め切りのある作業に対して、実際の自分は？", options:[{v:"J",t:"早めに取り掛かって、ゆとりを持って終わらせたい"},{v:"P",t:"締め切り直前に集中力が上がり、そこで仕上げることが多い"}] },
-  { axis:"JP", facet:"決断のタイミング", hint:"「どちらが快適か」で直感的に答えてください。", text:"複数の選択肢がある状況で、自然な衝動はどちら？", options:[{v:"J",t:"早めに絞り込んで決めてしまい、前に進みたい"},{v:"P",t:"できるだけ可能性を残しておき、最後まで情報を集めたい"}] },
-  { axis:"JP", facet:"予定外への反応", hint:"正直な「内心の反応」で答えてください。", text:"急に予定が変わったとき、内心どちらに近い？", options:[{v:"J",t:"組み立てていたものが崩れる感じがして、落ち着かない"},{v:"P",t:"流れが変わった、面白いかも、と割と順応できる"}] },
-  { axis:"JP", facet:"日常のリズム", hint:"「理想」ではなく「実際に落ち着く環境」で答えてください。", text:"日常生活で、より心地よいのはどちら？", options:[{v:"J",t:"ある程度決まったルーティンがあり、見通しが立っている状態"},{v:"P",t:"その日の気分や流れに合わせて、柔軟に動ける状態"}] },
-  { axis:"JP", facet:"未完了への耐性", hint:"どちらがより「落ち着かない」感覚か、正直に答えてください。", text:"物事が中途半端なまま残っているとき、あなたは？", options:[{v:"J",t:"気になって、早く片付けてすっきりしたくなる"},{v:"P",t:"それほど気にならない。必要なときに対処すればいい"}] },
+const questions=[
+{axis:"EI",facet:"エネルギー回復のしかた",hint:"「こうありたい」ではなく、実際の自分の行動で答えてください。",text:"疲れ果てたとき、自然と取る行動はどちら？",options:[{value:"E",text:"誰かと話したり、外に出て気分転換したくなる"},{value:"I",text:"一人で静かに過ごす時間を確保したくなる"}]},
+{axis:"EI",facet:"思考の外在化",hint:"「理想」ではなく「実際によくやること」で答えてください。",text:"何か難しい問題を抱えたとき、あなたは？",options:[{value:"E",text:"誰かに話しながら考えを整理することが多い"},{value:"I",text:"まず一人で頭の中で整理してから話す"}]},
+{axis:"EI",facet:"沈黙への耐性",hint:"グループの場面を思い浮かべてください。",text:"会話の場で沈黙が続いたとき、あなたは？",options:[{value:"E",text:"居心地が悪く、つい何か話題を出してしまう"},{value:"I",text:"そこまで苦にならない。必要なら話す"}]},
+{axis:"EI",facet:"社交後の感覚",hint:"正直な「後」の感覚で答えてください。",text:"久しぶりに大勢と集まった後、あなたは？",options:[{value:"E",text:"楽しかった余韻が続き、またすぐ会いたい気持ちになる"},{value:"I",text:"楽しかったけれど、一人の時間が必要だと感じる"}]},
+{axis:"EI",facet:"注意の向き先",hint:"無意識の習慣として、どちらが近いか考えてください。",text:"日常的に意識が向きやすいのはどちら？",options:[{value:"E",text:"外の出来事・人の動き・周りで起きていること"},{value:"I",text:"自分の内側の考え・感情・アイデアの流れ"}]},
+{axis:"SN",facet:"情報の信頼源",hint:"直感で答えてください。どちらが「腑に落ちる」感覚に近いか。",text:"新しいことを判断するとき、より信頼するのは？",options:[{value:"S",text:"実際に確認できた事実・経験・データ"},{value:"N",text:"全体のパターンや「なんとなくそういう気がする」という直感"}]},
+{axis:"SN",facet:"学習スタイル",hint:"「こうすべき」ではなく「自然とそうなる」で答えてください。",text:"新しいことを学ぶとき、自然とどちらから入る？",options:[{value:"S",text:"具体的な手順・実例・やってみることから入る"},{value:"N",text:"背景にある概念・仕組み・「なぜそうなるか」から入る"}]},
+{axis:"SN",facet:"会話での関心",hint:"無意識の反応として、どちらが近いか。",text:"会話の中で自然と興味が湧くのはどちら？",options:[{value:"S",text:"「実際どうだったか」「具体的には何が起きたか」"},{value:"N",text:"「それってつまりどういうこと？」「他に何かつながりある？」"}]},
+{axis:"SN",facet:"将来と現在",hint:"過去の行動パターンで答えてください。",text:"計画を立てるとき、意識が向きやすいのは？",options:[{value:"S",text:"今の現実的な状況・実行できる範囲・具体的なステップ"},{value:"N",text:"まだ見えていない可能性・理想の姿・全体の方向性"}]},
+{axis:"SN",facet:"退屈を感じる場面",hint:"正直な感覚で答えてください。",text:"退屈・ストレスを感じやすいのはどちらの状況？",options:[{value:"S",text:"抽象的な理論ばかりで、実際の話が全然出てこない場"},{value:"N",text:"細かい作業・ルーティン・変化のない繰り返しが続く状況"}]},
+{axis:"TF",facet:"正しさ vs 関係性（強制トレードオフ）",hint:"「こうすべき」ではなく「実際の自分ならどうするか」で答えてください。",text:"あなたの一言で場の空気は確実に壊れるが、内容は完全に正しい。どうする？",options:[{value:"T",text:"言うべきことなので、そのまま伝える（内容の正しさを優先）"},{value:"F",text:"言い方・タイミングを変える、または今は言わない（関係性を守る）"}]},
+{axis:"TF",facet:"無意識の監視対象",hint:"「意識して気にする」ではなく「気づいたら拾っている」で答えてください。",text:"会議や話し合いの場で、意識しなくても自然と気になってしまうのはどちら？",options:[{value:"F",text:"誰が話しにくそうか・場の空気がどう変わったか"},{value:"T",text:"話の矛盾・非効率・ロジックの穴"}]},
+{axis:"TF",facet:"長時間のストレス源",hint:"どちらが「じわじわと消耗する」か、正直に答えてください。",text:"長時間ストレスになりやすいのはどちらの状況？",options:[{value:"F",text:"場の空気が悪い・人間関係がギクシャクしている"},{value:"T",text:"無駄が多い・非効率・意味のないルールが続く"}]},
+{axis:"TF",facet:"批判を受けたときの内心",hint:"「こうありたい」ではなく、実際に感じることで答えてください。",text:"不当な批判を受けたとき、内心で真っ先に気になるのはどちら？",options:[{value:"F",text:"「どう思われたか」「この関係はどうなるか」が気になる"},{value:"T",text:"「どこが論理的に間違っているか」「反論をどう組み立てるか」が気になる"}]},
+{axis:"TF",facet:"価値観の土台（最重要）",hint:"どちらが「まだ耐えられるか」で直感的に答えてください。",text:"極論：どちらの世界の方が、まだ耐えられる？",options:[{value:"F",text:"人は尊重されるが、非合理で間違いも多い世界"},{value:"T",text:"正しいことは行われるが、人の気持ちが無視される世界"}]},
+{axis:"JP",facet:"締め切りへの対応",hint:"「こうすべき」ではなく「実際の自分のパターン」で答えてください。",text:"締め切りのある作業に対して、実際の自分は？",options:[{value:"J",text:"早めに取り掛かって、ゆとりを持って終わらせたい"},{value:"P",text:"締め切り直前に集中力が上がり、そこで仕上げることが多い"}]},
+{axis:"JP",facet:"決断のタイミング",hint:"「どちらが快適か」で直感的に答えてください。",text:"複数の選択肢がある状況で、自然な衝動はどちら？",options:[{value:"J",text:"早めに絞り込んで決めてしまい、前に進みたい"},{value:"P",text:"できるだけ可能性を残しておき、最後まで情報を集めたい"}]},
+{axis:"JP",facet:"予定外への反応",hint:"正直な「内心の反応」で答えてください。",text:"急に予定が変わったとき、内心どちらに近い？",options:[{value:"J",text:"組み立てていたものが崩れる感じがして、落ち着かない"},{value:"P",text:"流れが変わった、面白いかも、と割と順応できる"}]},
+{axis:"JP",facet:"日常のリズム",hint:"「理想」ではなく「実際に落ち着く環境」で答えてください。",text:"日常生活で、より心地よいのはどちら？",options:[{value:"J",text:"ある程度決まったルーティンがあり、見通しが立っている状態"},{value:"P",text:"その日の気分や流れに合わせて、柔軟に動ける状態"}]},
+{axis:"JP",facet:"未完了への耐性",hint:"どちらがより「落ち着かない」感覚か、正直に答えてください。",text:"物事が中途半端なまま残っているとき、あなたは？",options:[{value:"J",text:"気になって、早く片付けてすっきりしたくなる"},{value:"P",text:"それほど気にならない。必要なときに対処すればいい"}]},
 ];
-
-const compatibility = {
-  ESTJ:{great:["ISTJ・INTJ","同じ本格ミステリー型。論理の精度が上がる黄金コンビ。"],good:["ESTP・ISTP","証拠重視の姿勢が合致。スピード感の違いが補完し合う。"]},
-  ISTJ:{great:["ESTJ・INTJ","緻密な推理を共有できる信頼の組み合わせ。"],good:["ISTP・ISFJ","静かに深く向き合うプレイスタイルが共鳴する。"]},
-  INTJ:{great:["ESTJ・ISTJ","論理構造を共に追える戦略的パートナー。"],good:["INTP・ENTJ","大局観を共有しながら補完し合える関係。"]},
-  ENFJ:{great:["ISFJ・INFJ","感情の流れを共に読む、深い共鳴関係。"],good:["ENFP・ESFJ","場を動かす力が合わさり、ドラマが深まる。"]},
-  ISFJ:{great:["ENFJ・INFJ","物語への深い没入を共有できる繊細なコンビ。"],good:["ISTJ・ESFJ","丁寧さと誠実さが重なり、安心感のある組み合わせ。"]},
-  INFJ:{great:["ENFJ・ISFJ","人間の内面を読む洞察力が共鳴し合う。"],good:["INTJ・INFP","深い思索を分かち合えるパートナー。"]},
-  ESTP:{great:["ENTP・ENTJ","瞬発力と戦略眼が合わさる強力コンビ。"],good:["ESTJ・ISTP","証拠へのアプローチが合い、テンポよく動ける。"]},
-  ENTJ:{great:["ENTP・ESTP","戦略と瞬発力の融合。陣営対立で無敵のコンビ。"],good:["ESTJ・INTJ","論理と大局観が合致する頼もしい関係。"]},
-  ENTP:{great:["ENTJ・ENFP","自由な発想と戦略が掛け合わさる創造的コンビ。"],good:["ESTP・INTP","議論と探求の化学反応が楽しい組み合わせ。"]},
-  ISTP:{great:["ISTJ・INTP","冷静な謎解きを共有できる知的パートナー。"],good:["ESTP・INTJ","論理的アプローチが合致し、補完し合える。"]},
-  ESFJ:{great:["ESFP・ENFJ","場を盛り上げる力が倍増する明るいコンビ。"],good:["ISFJ・ENFP","共感力と場の空気読みが合わさり、温かい空間に。"]},
-  ESFP:{great:["ESFJ・ENFP","エネルギーと明るさが爆発する最高の座。"],good:["ESTP・ENFJ","ノリと感情が融合する楽しい組み合わせ。"]},
-  ENFP:{great:["ENTP・INFP","可能性と感性が広がる創造的コンビ。"],good:["ENFJ・ESFP","世界観への情熱を共有できる温かい関係。"]},
-  INTP:{great:["INTJ・ENTP","知的探求の深みを共有できる最高の相棒。"],good:["ISTP・INFP","静かな探究心が共鳴する知的な関係。"]},
-  ISFP:{great:["INFP・ISFJ","感性と世界観への没入を深く共有できるコンビ。"],good:["ESFP・INFJ","体験を大切にする姿勢が重なり合う。"]},
-  INFP:{great:["ISFP・INFJ","内面世界と感情体験を分かち合える唯一無二の関係。"],good:["ENFP・INTP","独自の視点と感性が互いを豊かにする。"]},
+const AXIS_LABELS={EI:"人との関わり方  交流型 — 没入型",SN:"推理の進め方  積み上げ型 — 仮説型",TF:"判断のしかた  論破型 — 共感型",JP:"動き方  整理型 — 探索型"};
+const results={
+ESTJ:{type:"🔍 本格ミステリー型",desc:"証拠とアリバイを丁寧に積み上げ、論理で議論をリードし場をまとめる。「正しい答えを導き出すこと」そのものに喜びを感じる王道の知的闘争派。",likes:"緻密なアリバイ検証・証拠重視のガチ推理・全員対等型シナリオ",dislikes:"感情優先の展開・論理より雰囲気重視のシナリオ"},
+ISTJ:{type:"🔍 本格ミステリー型",desc:"証拠を黙々と整理し、確信を持ったタイミングで鋭く核心を突く。静かで確実、揺るぎない論理が武器の信頼できる名探偵タイプ。",likes:"証拠カードが豊富なシナリオ・一本道の王道ミステリー",dislikes:"感情的な議論・曖昧な情報が多い展開"},
+INTJ:{type:"🔍 本格ミステリー型",desc:"全体構図を静かに読み解き、最短ルートで真相に迫る戦略家。無駄を嫌い、本質だけを鋭く見抜く孤高の推理人。",likes:"構造的に練られたシナリオ・伏線回収が見事な作品",dislikes:"ノリや雰囲気だけで進む展開・論理的整合性の薄いシナリオ"},
+ENFJ:{type:"🎭 ドラマ没入型",desc:"人間関係の機微を読みながら物語を動かす感情のリーダー。登場人物の伏線や感情の流れを丁寧に拾い、クライマックスに向けて場全体を導く。",likes:"人間ドラマが濃いシナリオ・感情的な伏線回収・シリアスドラマ",dislikes:"感情より証拠だけで進む冷徹な推理ゲーム"},
+ISFJ:{type:"🎭 ドラマ没入型",desc:"キャラクターの背景や感情を丁寧に拾い、物語に静かに深く浸る。誰よりもシナリオの感情的なディテールに気づく、繊細な観察者。",likes:"キャラクターの内面が丁寧に描かれたシナリオ・感動できる結末",dislikes:"キャラクターが駒として扱われる純粋パズル系"},
+INFJ:{type:"🎭 ドラマ没入型",desc:"人物の隠された動機や感情の伏線を読み取り、物語の核心に静かに迫る。「なぜその人がそう動いたか」を深く洞察する共感の探偵。",likes:"複雑な人間関係・動機が深掘りされたシナリオ・シリアスドラマ",dislikes:"表面的なトリックだけで終わるシナリオ"},
+ESTP:{type:"🃏 心理戦型",desc:"現場の証拠に素早く反応し、相手の矛盾や嘘を瞬時に突く。犯人隠匿ゲームでの読み合い・騙し合いに燃える刹那的な勝負師。",likes:"犯人隠匿型・心理的な駆け引き・スピード感のある展開",dislikes:"じっくり考えるのを求められる長時間の推理"},
+ENTJ:{type:"⚔️ 陣営対立型",desc:"全体の構図をいち早く読み、同盟・交渉・情報操作で他陣営を動かすリーダー気質。勝ちを明確に意識しながら戦略的に場を支配する。",likes:"陣営対立型・交渉重視・オープンワールド系",dislikes:"全員仲良く協力するだけのシナリオ"},
+ENTP:{type:"⚔️ 陣営対立型",desc:"大胆な仮説で場をかき回し、議論そのものを楽しみながら勝ち筋を探る。予想外の視点で他プレイヤーを揺さぶる知的トリックスター。",likes:"情報戦・交渉・議論が活発なシナリオ・マルチエンド型",dislikes:"答えが一つに決まりきった単純なシナリオ"},
+ISTP:{type:"🤝 協力謎解き型",desc:"感情や駆け引きより、謎そのものを解くことに集中する。仲間と静かに情報を持ち寄り、細部の矛盾を冷静に解きほぐす職人気質の謎解き師。",likes:"協力型・パズル要素が強いシナリオ・証拠重視",dislikes:"感情的な議論が多い・駆け引き重視のシナリオ"},
+ESFJ:{type:"😂 ワイワイ型",desc:"場の空気を読みながら全員を巻き込み、笑いと共感でゲームを盛り上げる。推理より「この場の楽しさ」を最大化することに喜びを感じるムードメーカー。",likes:"コメディ・ライト系・全員が楽しめるバランス型シナリオ",dislikes:"重くシリアスすぎる・難易度が高すぎるシナリオ"},
+ESFP:{type:"😂 ワイワイ型",desc:"ノリと勢いで場を盛り上げ、キャラになりきって楽しむエンターテイナー。理屈より感覚で動き、その場の空気を誰より大切にする。",likes:"ロールプレイ重視・コメディ系・犯人隠匿型のワイワイ系",dislikes:"証拠を細かく精査する作業が多いシナリオ"},
+ENFP:{type:"🌌 世界観探索型",desc:"独自の世界観や設定の深みにはまり、可能性を広げながら仲間と一緒に謎を楽しむ自由な探求者。ファンタジー・SFなど現実離れした舞台で特に輝く。",likes:"ファンタジー・SF系・オープンワールド型・マルチエンド",dislikes:"自由度がなく決められた流れをなぞるだけのシナリオ"},
+INTP:{type:"🌌 世界観探索型",desc:"設定や世界観の深みにはまり、論理パズルとして謎を解くことに喜びを感じる。独自の視点で仮説を立て、知的好奇心のままに謎を追いかける。",likes:"SF・ファンタジー・複雑な設定のシナリオ・オープンワールド型",dislikes:"単純すぎるトリック・感情論だけで進む展開"},
+ISFP:{type:"✨ 体験重視型",desc:"物語の行方や勝ち負けより「今この瞬間の体験」そのものを味わう。世界観の空気感に全身で没入し、唯一無二の感情体験を求める。",likes:"雰囲気重視・世界観が丁寧なシナリオ・ファンタジー・シリアスドラマ",dislikes:"勝敗や結果を強く意識させる競争的なシナリオ"},
+INFP:{type:"✨ 体験重視型",desc:"登場人物の内面や世界観に深く感情移入し、唯一無二の体験として楽しむ。結末より過程の感情的豊かさを大切にし、「その場に存在すること」に意味を見出す。",likes:"感情的に豊かなシナリオ・独特の世界観・自由度の高い体験型",dislikes:"論理的な正確さだけを求める冷徹な推理ゲーム"},
 };
-
-const results = {
-  ESTJ:{type:"🔍 本格ミステリー型",desc:"証拠とアリバイを丁寧に積み上げ、論理で議論をリードし場をまとめる。「正しい答えを導き出すこと」そのものに喜びを感じる王道の知的闘争派。",likes:"緻密なアリバイ検証・証拠重視のガチ推理・全員対等型シナリオ",dislikes:"感情優先の展開・論理より雰囲気重視のシナリオ"},
-  ISTJ:{type:"🔍 本格ミステリー型",desc:"証拠を黙々と整理し、確信を持ったタイミングで鋭く核心を突く。静かで確実、揺るぎない論理が武器の信頼できる名探偵タイプ。",likes:"証拠カードが豊富なシナリオ・一本道の王道ミステリー",dislikes:"感情的な議論・曖昧な情報が多い展開"},
-  INTJ:{type:"🔍 本格ミステリー型",desc:"全体構図を静かに読み解き、最短ルートで真相に迫る戦略家。無駄を嫌い、本質だけを鋭く見抜く孤高の推理人。",likes:"構造的に練られたシナリオ・伏線回収が見事な作品",dislikes:"ノリや雰囲気だけで進む展開・論理的整合性の薄いシナリオ"},
-  ENFJ:{type:"🎭 ドラマ没入型",desc:"人間関係の機微を読みながら物語を動かす感情のリーダー。登場人物の伏線や感情の流れを丁寧に拾い、クライマックスに向けて場全体を導く。",likes:"人間ドラマが濃いシナリオ・感情的な伏線回収・一本道のシリアスドラマ",dislikes:"感情より証拠だけで進む冷徹な推理ゲーム"},
-  ISFJ:{type:"🎭 ドラマ没入型",desc:"キャラクターの背景や感情を丁寧に拾い、物語に静かに深く浸る。誰よりもシナリオの感情的なディテールに気づく、繊細な観察者。",likes:"キャラクターの内面が丁寧に描かれたシナリオ・感動できる結末",dislikes:"キャラクターが駒として扱われる純粋パズル系"},
-  INFJ:{type:"🎭 ドラマ没入型",desc:"人物の隠された動機や感情の伏線を読み取り、物語の核心に静かに迫る。「なぜその人がそう動いたか」を深く洞察する共感の探偵。",likes:"複雑な人間関係・動機が深掘りされたシナリオ・シリアスドラマ",dislikes:"表面的なトリックだけで終わるシナリオ"},
-  ESTP:{type:"🃏 心理戦型",desc:"現場の証拠に素早く反応し、相手の矛盾や嘘を瞬時に突く。犯人隠匿ゲームでの読み合い・騙し合いに燃える刹那的な勝負師。",likes:"犯人隠匿型・心理的な駆け引き・スピード感のある展開",dislikes:"じっくり考えるのを求められる長時間の推理"},
-  ENTJ:{type:"⚔️ 陣営対立型",desc:"全体の構図をいち早く読み、同盟・交渉・情報操作で他陣営を動かすリーダー気質。勝ちを明確に意識しながら戦略的に場を支配する。",likes:"陣営対立型・交渉重視・オープンワールド系",dislikes:"全員仲良く協力するだけのシナリオ"},
-  ENTP:{type:"⚔️ 陣営対立型",desc:"大胆な仮説で場をかき回し、議論そのものを楽しみながら勝ち筋を探る。予想外の視点で他プレイヤーを揺さぶる知的トリックスター。",likes:"情報戦・交渉・議論が活発なシナリオ・マルチエンド型",dislikes:"答えが一つに決まりきった単純なシナリオ"},
-  ISTP:{type:"🤝 協力謎解き型",desc:"感情や駆け引きより、謎そのものを解くことに集中する。仲間と静かに情報を持ち寄り、細部の矛盾を冷静に解きほぐす職人気質の謎解き師。",likes:"協力型・パズル要素が強いシナリオ・証拠重視",dislikes:"感情的な議論が多い・駆け引き重視のシナリオ"},
-  ESFJ:{type:"😂 ワイワイ型",desc:"場の空気を読みながら全員を巻き込み、笑いと共感でゲームを盛り上げる。推理より「この場の楽しさ」を最大化することに喜びを感じるムードメーカー。",likes:"コメディ・ライト系・全員が楽しめるバランス型シナリオ",dislikes:"重くシリアスすぎる・難易度が高すぎるシナリオ"},
-  ESFP:{type:"😂 ワイワイ型",desc:"ノリと勢いで場を盛り上げ、キャラになりきって楽しむエンターテイナー。理屈より感覚で動き、その場の空気を誰より大切にする。",likes:"ロールプレイ重視・コメディ系・犯人隠匿型のワイワイ系",dislikes:"証拠を細かく精査する作業が多いシナリオ"},
-  ENFP:{type:"🌌 世界観探索型",desc:"独自の世界観や設定の深みにはまり、可能性を広げながら仲間と一緒に謎を楽しむ自由な探求者。ファンタジー・SFなど現実離れした舞台で特に輝く。",likes:"ファンタジー・SF系・オープンワールド型・マルチエンド",dislikes:"自由度がなく決められた流れをなぞるだけのシナリオ"},
-  INTP:{type:"🌌 世界観探索型",desc:"設定や世界観の深みにはまり、論理パズルとして謎を解くことに喜びを感じる。独自の視点で仮説を立て、知的好奇心のままに謎を追いかける。",likes:"SF・ファンタジー・複雑な設定のシナリオ・オープンワールド型",dislikes:"単純すぎるトリック・感情論だけで進む展開"},
-  ISFP:{type:"✨ 体験重視型",desc:"物語の行方や勝ち負けより「今この瞬間の体験」そのものを味わう。世界観の空気感に全身で没入し、唯一無二の感情体験を求める。ドラマ没入型が「物語を追う」のに対し、体験重視型は「その場に存在すること」を楽しむ。",likes:"雰囲気重視・世界観が丁寧なシナリオ・ホラー・ファンタジー・シリアスドラマ",dislikes:"勝敗や結果を強く意識させる競争的なシナリオ"},
-  INFP:{type:"✨ 体験重視型",desc:"登場人物の内面や世界観に深く感情移入し、唯一無二の体験として楽しむ。結末より過程の感情的豊かさを大切にし、「その場に存在すること」に意味を見出す。",likes:"感情的に豊かなシナリオ・独特の世界観・自由度の高い体験型",dislikes:"論理的な正確さだけを求める冷徹な推理ゲーム"},
+const compatibility={
+"🔍 本格ミステリー型":{great:["🤝 協力謎解き型","証拠と論理を共有できる、推理の精度が上がる黄金コンビ。"],good:["⚔️ 陣営対立型","論理と大局観が合致し、議論が噛み合う頼もしい関係。"]},
+"🎭 ドラマ没入型":{great:["✨ 体験重視型","物語の感情を深く味わえる、静かに共鳴し合う関係。"],good:["😂 ワイワイ型","場を動かす力が合わさり、ドラマが一段と深まる。"]},
+"🃏 心理戦型":{great:["⚔️ 陣営対立型","瞬発力と戦略眼が合わさる、駆け引きの強力コンビ。"],good:["🔍 本格ミステリー型","証拠へのアプローチが合い、テンポよく動ける。"]},
+"⚔️ 陣営対立型":{great:["🃏 心理戦型","戦略と瞬発力の融合。陣営対立で無敵のコンビ。"],good:["🔍 本格ミステリー型","論理と大局観が合致する、頼もしい関係。"]},
+"🤝 協力謎解き型":{great:["🔍 本格ミステリー型","冷静な謎解きを共有できる、知的パートナー。"],good:["🌌 世界観探索型","静かな探究心が共鳴する、知的な関係。"]},
+"😂 ワイワイ型":{great:["🎭 ドラマ没入型","場を盛り上げる力と感情の深みが組み合わさる。"],good:["🌌 世界観探索型","明るさと好奇心が重なり、温かい空間になる。"]},
+"🌌 世界観探索型":{great:["⚔️ 陣営対立型","自由な発想と戦略が掛け合わさる、創造的なコンビ。"],good:["✨ 体験重視型","世界観への没入を共有できる、感性の合う関係。"]},
+"✨ 体験重視型":{great:["🎭 ドラマ没入型","内面世界と感情体験を分かち合える、唯一無二の関係。"],good:["🌌 世界観探索型","独自の視点と感性が、互いの楽しみを豊かにする。"]},
 };
-
-// ── State ──
-let current = 0;
-let scores = { EI:0, SN:0, TF:0, JP:0 };
-let counts = { EI:0, SN:0, TF:0, JP:0 };
-let locked = false;
-
-// ── Transition ──
-function transition(fn) {
-  const card = document.getElementById('card');
-  card.classList.remove('visible');
-  setTimeout(() => { fn(); card.classList.add('visible'); }, 240);
-}
-
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-' + id).classList.add('active');
-}
-
-// ── Start ──
-function startQuiz() {
-  current = 0;
-  scores = { EI:0, SN:0, TF:0, JP:0 };
-  counts = { EI:0, SN:0, TF:0, JP:0 };
-  locked = false;
-  transition(() => { showScreen('quiz'); renderQuestion(); });
-}
-
-function renderQuestion() {
-  const q = questions[current];
-  const pct = Math.round((current / questions.length) * 100);
-
-  document.getElementById('q-counter').textContent = `Question ${current+1} / ${questions.length}`;
-  document.getElementById('q-axis').textContent = AXIS_LABELS[q.axis];
-  document.getElementById('progress-fill').style.width = pct + '%';
-  document.getElementById('progress-thumb').style.left = pct + '%';
-  document.getElementById('q-facet').textContent = '◆ ' + q.facet;
-  const hintEl = document.getElementById('q-hint');
-  if (q.hint) { hintEl.textContent = '💡 ' + q.hint; hintEl.style.display = ''; }
-  else { hintEl.style.display = 'none'; }
-  document.getElementById('q-text').textContent = q.text;
-
-  const optDiv = document.getElementById('q-options');
-  optDiv.innerHTML = '';
-  q.options.forEach((opt, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'option-btn';
-    btn.innerHTML = `<span class="option-alpha">${i===0?'A':'B'}.</span><span>${opt.t}</span>`;
-    btn.addEventListener('click', () => answer(q.axis, opt.v, btn));
-    optDiv.appendChild(btn);
+let current=0,scores={EI:0,SN:0,TF:0,JP:0},counts={EI:0,SN:0,TF:0,JP:0},answering=false;
+function showCard(){const c=document.getElementById('card');c.classList.remove('visible');setTimeout(()=>c.classList.add('visible'),50)}
+function switchScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active');showCard()}
+function startQuiz(){current=0;scores={EI:0,SN:0,TF:0,JP:0};counts={EI:0,SN:0,TF:0,JP:0};renderQuestion();switchScreen('quiz')}
+function renderQuestion(){
+  const q=questions[current];
+  const pct=Math.round((current/questions.length)*100);
+  document.getElementById('q-counter').textContent=`Question ${current+1} / ${questions.length}`;
+  document.getElementById('q-axis').textContent=AXIS_LABELS[q.axis];
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('progress-thumb').style.left=pct+'%';
+  document.getElementById('q-facet').textContent='◆ '+q.facet;
+  document.getElementById('q-hint').textContent='💡 '+q.hint;
+  document.getElementById('q-text').textContent=q.text;
+  const opts=document.getElementById('q-options');
+  opts.innerHTML='';
+  q.options.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.innerHTML=`<span class="option-alpha">${i===0?'A':'B'}.</span><span>${opt.text}</span>`;
+    btn.onclick=()=>answer(q.axis,opt.value,btn);
+    opts.appendChild(btn);
   });
-  locked = false;
 }
-
-function answer(axis, value, btn) {
-  if (locked) return;
-  locked = true;
-  btn.classList.add('selected');
-
-  const firstLetter = axis[0];
-  const delta = value === firstLetter ? 1 : -1;
-  scores[axis] += delta;
-  counts[axis]++;
-
-  setTimeout(() => {
-    if (current < questions.length - 1) {
-      current++;
-      transition(renderQuestion);
-    } else {
-      transition(showResult);
-    }
-  }, 350);
+function answer(axis,value,btn){
+  if(answering)return;answering=true;btn.classList.add('selected');
+  setTimeout(()=>{
+    scores[axis]+=(value===axis[0])?1:-1;counts[axis]++;answering=false;
+    if(current<questions.length-1){current++;const c=document.getElementById('card');c.classList.remove('visible');setTimeout(()=>{renderQuestion();c.classList.add('visible')},200)}
+    else showResult();
+  },350);
 }
-
-function getMBTI() {
-  return [
-    scores.EI >= 0 ? 'E' : 'I',
-    scores.SN >= 0 ? 'S' : 'N',
-    scores.TF >= 0 ? 'T' : 'F',
-    scores.JP >= 0 ? 'J' : 'P',
-  ].join('');
-}
-
-function getPercent(axis) {
-  const total = counts[axis] || 5;
-  return Math.round(((scores[axis] + total) / (total * 2)) * 100);
-}
-
-function showResult() {
-  const mbti = getMBTI();
-  const r = results[mbti];
-  const c = compatibility[mbti];
-
-  document.getElementById('r-mbti').textContent = 'Your Type — ' + mbti;
-  document.getElementById('r-type').textContent = r.type;
-  document.getElementById('r-desc').textContent = r.desc;
-  document.getElementById('r-likes').textContent = r.likes;
-  document.getElementById('r-dislikes').textContent = r.dislikes;
-
-  // スコアバー
-  const axisOrder = [{k:'EI',l:'E',r:'I'},{k:'SN',l:'S',r:'N'},{k:'TF',l:'T',r:'F'},{k:'JP',l:'J',r:'P'}];
-  const scoresDiv = document.getElementById('r-scores');
-  scoresDiv.innerHTML = '';
-  axisOrder.forEach(({k,l,r: ri}) => {
-    const pct = getPercent(k);
-    const rPct = 100 - pct;
-    const barLeft = pct >= 50 ? 50 : pct;
-    const barW = Math.abs(pct - 50);
-    const dominant = pct >= 50;
-    const row = document.createElement('div');
-    row.className = 'score-row';
-    row.innerHTML = `
-      <div class="score-labels">
-        <span class="score-label-left" style="color:${dominant?'#3a2a10':'#9a8060'}">${l} ${pct}%</span>
-        <span class="score-label-right" style="color:${!dominant?'#3a2a10':'#9a8060'}">${rPct}% ${ri}</span>
-      </div>
-      <div class="score-track">
-        <div class="score-bar" style="left:${barLeft}%;width:${barW}%"></div>
-        <div class="score-center-line"></div>
-      </div>`;
-    scoresDiv.appendChild(row);
+function getPercent(axis){const t=counts[axis]||5;return Math.round(((scores[axis]+t)/(t*2))*100)}
+function getTypeKey(){return(scores.EI>=0?'E':'I')+(scores.SN>=0?'S':'N')+(scores.TF>=0?'T':'F')+(scores.JP>=0?'J':'P')}
+function showResult(){
+  const key=getTypeKey(),r=results[key],c=compatibility[r.type];
+  document.getElementById('r-mbti').textContent='Your Type';
+  document.getElementById('r-type').textContent=r.type;
+  document.getElementById('r-desc').textContent=r.desc;
+  document.getElementById('r-likes').textContent=r.likes;
+  document.getElementById('r-dislikes').textContent=r.dislikes;
+  document.getElementById('r-great-type').textContent=c.great[0];
+  document.getElementById('r-great-note').textContent=c.great[1];
+  document.getElementById('r-good-type').textContent=c.good[0];
+  document.getElementById('r-good-note').textContent=c.good[1];
+  const axes=[{key:'EI',l:'交流型',r:'没入型'},{key:'SN',l:'積み上げ型',r:'仮説型'},{key:'TF',l:'論破型',r:'共感型'},{key:'JP',l:'整理型',r:'探索型'}];
+  const bars=document.getElementById('score-bars');bars.innerHTML='';
+  axes.forEach(({key,l,r})=>{
+    const pct=getPercent(key),lp=pct,rp=100-pct,dom=pct>=50,bw=Math.abs(pct-50),bl=dom?50:pct;
+    const row=document.createElement('div');row.className='score-row';
+    row.innerHTML=`<div class="score-letters"><span class="score-letter ${dom?'dominant':'recessive'}">${l} ${lp}%</span><span class="score-letter ${!dom?'dominant':'recessive'}">${rp}% ${r}</span></div><div class="score-track"><div class="score-bar" style="left:${dom?bl:pct}%;width:${bw}%;background:linear-gradient(${dom?90:270}deg,#9a7a4a,#c0a870)"></div><div class="score-center-line"></div></div>`;
+    bars.appendChild(row);
   });
-
-  // 相性
-  const compatDiv = document.getElementById('r-compat');
-  if (c) {
-    compatDiv.innerHTML = `
-      <div class="compat-title">◆ 他タイプとの相性 ◆</div>
-      <div class="compat-grid">
-        <div class="compat-item">
-          <div class="compat-item-label great">◎ 最高の組み合わせ</div>
-          <div class="compat-type">${c.great[0]}</div>
-          <div class="compat-note">${c.great[1]}</div>
-        </div>
-        <div class="compat-item">
-          <div class="compat-item-label good">○ 相性の良い組み合わせ</div>
-          <div class="compat-type">${c.good[0]}</div>
-          <div class="compat-note">${c.good[1]}</div>
-        </div>
-      </div>`;
-  }
-
-  showScreen('result');
+  switchScreen('result');
 }
-
-function resetQuiz() {
-  transition(() => { showScreen('intro'); });
-}
-
-// ── Init ──
-window.addEventListener('load', () => {
-  setTimeout(() => document.getElementById('card').classList.add('visible'), 80);
-});
+function resetQuiz(){switchScreen('intro')}
+window.onload=()=>{setTimeout(()=>document.getElementById('card').classList.add('visible'),100)};
 </script>
 </body>
 </html>
